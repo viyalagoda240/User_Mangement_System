@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}Access Application - Faculty Management System{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+        --primary-color: #3498db;
+        --secondary-color: #2c3e50;
+        --accent-color: #e74c3c;
+        --light-color: #ecf0f1;
+        --dark-color: #34495e;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f5f5;
+        background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 20px 0;
+    }
+
+    .registration-container {
+        max-width: 800px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .registration-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        background-color: white;
+    }
+
+    .registration-header {
+        background-color: var(--secondary-color);
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .registration-header h3 {
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .registration-header i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        color: var(--primary-color);
+    }
+
+    .registration-body {
+        padding: 2rem;
+    }
+
+    .form-control {
+        height: 45px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .required-field::after {
+        content: " *";
+        color: var(--accent-color);
+    }
+
+    .btn-submit {
+        background-color: var(--primary-color);
+        border: none;
+        color: white;
+        padding: 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        width: 100%;
+        transition: all 0.3s;
+    }
+
+    .btn-submit:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+    }
+
+    .disclaimer-text {
+        font-size: 0.85rem;
+        color: #777;
+        margin-top: 1.5rem;
+        text-align: center;
+    }
+
+    .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+    }
+
+    @media (max-width: 768px) {
+        .registration-body {
+            padding: 1.5rem;
+        }
+
+        .row>div {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block full_body %}
+<div class="registration-container">
+    <div class="registration-card">
+        <div class="registration-header">
+            <i class="fas fa-user-plus"></i>
+            <h3>Access Application</h3>
+            <p>Faculty Management System</p>
+        </div>
+        <div class="registration-body">
+            <form method="POST" action="{{ url_for('register') }}">
+                {{ form.hidden_tag() }}
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.fullName.label(class="form-label required-field") }}
+                        {{ form.fullName(class="form-control", placeholder="Enter your full name") }}
+                        {% for error in form.fullName.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.nameWithInitials.label(class="form-label required-field") }}
+                        {{ form.nameWithInitials(class="form-control", placeholder="Enter name with initials") }}
+                        {% for error in form.nameWithInitials.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.role_id.label(class="form-label required-field") }}
+                        {{ form.role_id(class="form-select") }}
+                        {% for error in form.role_id.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.registrationNo.label(class="form-label required-field") }}
+                        {{ form.registrationNo(class="form-control", placeholder="Enter your registration number") }}
+                        {% for error in form.registrationNo.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.email.label(class="form-label required-field") }}
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            {{ form.email(class="form-control", placeholder="Enter your email") }}
+                        </div>
+                        {% for error in form.email.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.confirmEmail.label(class="form-label required-field") }}
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            {{ form.confirmEmail(class="form-control", placeholder="Confirm your email") }}
+                        </div>
+                        {% for error in form.confirmEmail.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Password Section -->
+                <div class="form-section">
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label required-field">Password *</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                {{ form.password(class="form-control", placeholder="Enter password", id="password") }}
+                            </div>
+                            {% for error in form.password.errors %}
+                            <div class="error-message">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label required-field">Confirm Password *</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                {{ form.confirm_password(class="form-control", placeholder="Confirm password",
+                                id="confirm_password") }}
+                            </div>
+                            {% for error in form.confirm_password.errors %}
+                            <div class="error-message">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.telNo.label(class="form-label required-field") }}
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            {{ form.telNo(class="form-control", placeholder="Enter telephone number") }}
+                        </div>
+                        {% for error in form.telNo.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.whatsappNo.label(class="form-label") }}
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fab fa-whatsapp"></i></span>
+                            {{ form.whatsappNo(class="form-control", placeholder="Enter WhatsApp number (optional)") }}
+                        </div>
+                        {% for error in form.whatsappNo.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.department_id.label(class="form-label required-field") }}
+                        {{ form.department_id(class="form-select") }}
+                        {% for error in form.department_id.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.title_id.label(class="form-label") }}
+                        {{ form.title_id(class="form-select") }}
+                        {% for error in form.title_id.errors %}
+                        <span class="text-danger">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {{ form.purposeOfAccess.label(class="form-label") }}
+                    {{ form.purposeOfAccess(class="form-control", rows="3", placeholder="Explain why you need access to the system") }}
+                    {% for error in form.purposeOfAccess.errors %}
+                    <span class="text-danger">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="form-check mb-4">
+                    {{ form.agreeTerms(class="form-check-input") }}
+                    {{ form.agreeTerms.label(class="form-check-label") }}
+                    {% for error in form.agreeTerms.errors %}
+                    <span class="text-danger d-block">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                {{ form.submit(class="btn btn-submit mb-3") }}
+
+                <div class="disclaimer-text">
+                    Your application will be reviewed by the system administrator. You will receive an email
+                    notification once your access is approved.
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="termsModalLabel">Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Faculty Management System Access Agreement</h6>
+                <ol>
+                    <li>Access to the Faculty Management System is granted solely for official academic or
+                        administrative purposes.</li>
+                    <li>You are responsible for maintaining the confidentiality of your account credentials.</li>
+                    <li>Unauthorized sharing of accounts is strictly prohibited.</li>
+                    <li>All activities performed using your account will be logged and may be audited.</li>
+                    <li>You must immediately report any suspected security breaches or unauthorized access.</li>
+                    <li>The system administrators reserve the right to revoke access at any time for violations of these
+                        terms.</li>
+                    <li>By requesting access, you agree to comply with all institutional policies and applicable laws.
+                    </li>
+                </ol>
+                <p>Your application data will be processed in accordance with our privacy policy.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Bootstrap JS Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Form validation - now handled by WTForms, but keeping for any additional JS
+    document.addEventListener('DOMContentLoaded', function () {
+        // Any additional JavaScript can go here
+    });
+</script>
+{% endblock %}
