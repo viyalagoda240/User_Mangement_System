@@ -39,3 +39,10 @@ class RegistrationForm(FlaskForm):
                                     render_kw={"placeholder": "Re-enter your password"})
     agreeTerms = BooleanField('I agree to the terms and conditions', validators=[DataRequired()])
     submit = SubmitField('Submit Application')
+
+class AddUserForm(FlaskForm):
+    fullName = StringField('Full Name', validators=[DataRequired()])
+    email = StringField('Email', validators=[DataRequired(), Email()])
+    role_id = SelectField('Role', coerce=int, validators=[DataRequired()])
+    # Add other fields as needed
+    submit = SubmitField('Add User')

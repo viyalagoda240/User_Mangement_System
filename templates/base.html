@@ -19,14 +19,12 @@
     <!-- This block is for pages that have a completely unique body structure (like login) -->
     {% block full_body %}
     <!-- Default layout for most pages (with sidebar) -->
-    <div class="d-flex">
+    <div class="">
         <!-- Sidebar will be included here for dashboard pages -->
-        {% include 'includes/sidebar.html' %}
 
         <!-- Main Content -->
         <div class="main-content">
             <!-- Header will be included here for dashboard pages -->
-            {% include 'includes/header.html' %}
 
             <!-- Flash Messages -->
             {% with messages = get_flashed_messages(with_categories=true) %}

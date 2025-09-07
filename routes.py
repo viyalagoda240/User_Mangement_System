@@ -1,7 +1,7 @@
 from app import app, db
 from flask import render_template, redirect, url_for, flash, request, session, jsonify
 from models import User, Role, Title, Department
-from forms import LoginForm, RegistrationForm
+from forms import LoginForm, RegistrationForm, AddUserForm  
 from werkzeug.security import generate_password_hash, check_password_hash
 
 @app.route('/')
@@ -80,21 +80,21 @@ def logout():
     flash('You have been logged out.', 'info')
     return redirect(url_for('login'))
 
-@app.route('/admin/users')
-def admin_users():
-    # Check if user is admin
-    if 'user_id' not in session or session.get('user_role') != 'Administrator':
-        flash('Access denied. Administrator privileges required.', 'danger')
-        return redirect(url_for('dashboard'))
+# @app.route('/admin/users')
+# def admin_users():
+#     # Check if user is admin
+#     if 'user_id' not in session or session.get('user_role') != 'Administrator':
+#         flash('Access denied. Administrator privileges required.', 'danger')
+#         return redirect(url_for('dashboard'))
     
-    users = User.query.all()
-    roles = Role.query.all()
-    access_requests = User.query.filter_by(accessStatus='Pending').all()
+#     users = User.query.all()
+#     roles = Role.query.all()
+#     access_requests = User.query.filter_by(accessStatus='Pending').all()
     
-    return render_template('user_management.html', 
-                         users=users, 
-                         roles=roles, 
-                         access_requests=access_requests)
+#     return render_template('user_management.html', 
+#                          users=users, 
+#                          roles=roles, 
+#                          access_requests=access_requests)
 
 @app.route('/admin/user/<int:user_id>')
 def get_user(user_id):
@@ -194,3 +194,64 @@ def upload_profile_picture():
         return jsonify({'success': True})
     
     return jsonify({'success': False, 'message': 'No file uploaded'})
+
+@app.route('/admin/add_user', methods=['GET', 'POST'])
+def add_user():
+    if 'user_id' not in session or session.get('user_role') != 'Administrator':
+        flash('Access denied. Administrator privileges required.', 'danger')
+        return redirect(url_for('dashboard'))
+    
+    if request.method == 'POST':
+        # Handle user creation logic here
+        # You'll need to create a form similar to registration
+        flash('User added successfully!', 'success')
+        return redirect(url_for('admin_users'))
+    
+    # For GET request, you might want to render a form
+    return redirect(url_for('admin_users'))  # Or render an add user for
+
+@app.route('/admin/users', methods=['GET', 'POST'])
+def admin_users():
+    if 'user_id' not in session or session.get('user_role') != 'Administrator':
+        flash('Access denied. Administrator privileges required.', 'danger')
+        return redirect(url_for('dashboard'))
+    
+    form = AddUserForm()
+    # Populate choices
+    form.role_id.choices = [(r.role_id, r.role) for r in Role.query.all()]
+    
+    if form.validate_on_submit():
+        # Handle form submission to add user
+        # Your user creation logic here
+        flash('User added successfully!', 'success')
+        return redirect(url_for('admin_users'))
+    
+    users = User.query.all()
+    roles = Role.query.all()
+    access_requests = User.query.filter_by(accessStatus='Pending').all()
+    
+    return render_template('user_management.html', 
+                         users=users, 
+                         roles=roles, 
+                         access_requests=access_requests,
+                         form=form)  # Pass the form to template
+
+@app.route('/admin/edit_user', methods=['POST'])  # Remove <int:user_id> from URL
+def edit_user():
+    if 'user_id' not in session or session.get('user_role') != 'Administrator':
+        return jsonify({'success': False, 'message': 'Access denied'}), 403
+    
+    # Get user_id from form data instead of URL
+    user_id = request.form.get('user_id')
+    user = User.query.get(user_id)
+    
+    if user:
+        # Update user fields
+        user.fullName = request.form.get('fullName', user.fullName)
+        user.email = request.form.get('email', user.email)
+        user.role_id = request.form.get('role_id', user.role_id)
+        
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'User updated successfully'})
+    
+    return jsonify({'success': False, 'message': 'User not found'})
